@@ -1,8 +1,10 @@
 /**
  * RAZY Connect API client.
- * Base URL comes from NEXT_PUBLIC_CONNECT_API_URL (full base incl. /api/v1).
- * When it is unset or unreachable we throw a typed setup error — the UI shows
- * an honest "being set up" state. Nothing here ever fakes a response.
+ * Default base is the same-origin Next.js Connect API (/api/v1/connect),
+ * served by this site on Vercel with Supabase behind it. Set
+ * NEXT_PUBLIC_CONNECT_API_URL (full base incl. /api/v1) only when the
+ * standalone apps/api service is deployed (Render/Railway).
+ * Nothing here ever fakes a response.
  */
 import type { BadgeKind, ConnectRole } from "./connect-utils";
 
@@ -70,7 +72,8 @@ export class ConnectApiError extends Error {
 }
 
 export function connectApiBase(): string {
-  return (process.env.NEXT_PUBLIC_CONNECT_API_URL || "").replace(/\/+$/, "");
+  const configured = (process.env.NEXT_PUBLIC_CONNECT_API_URL || "").replace(/\/+$/, "");
+  return configured || "/api/v1/connect";
 }
 
 export function isConnectConfigured(): boolean {
@@ -190,11 +193,16 @@ export const connectApi = {
     post<{ token: string; user: ConnectUser }>("/auth/login", { email, password }),
   verifyOtp: (email: string, code: string) =>
     post<{ token: string; user: ConnectUser }>("/auth/verify-otp", { email, code }),
+  verifyLink: (accessToken: string, purpose: OtpPurpose) =>
+    post<{ token?: string; user?: ConnectUser; resetToken?: string; email?: string; status?: string }>(
+      "/auth/verify-link",
+      { accessToken, purpose },
+    ),
   resendOtp: (email: string, purpose: OtpPurpose) =>
     post<{ status: string }>("/auth/resend-otp", { email, purpose }),
   forgot: (email: string) => post<{ status: string; email: string }>("/auth/forgot", { email }),
-  resetPassword: (email: string, code: string, newPassword: string) =>
-    post<{ status: string }>("/auth/reset-password", { email, code, newPassword }),
+  resetPassword: (email: string, code: string, newPassword: string, resetToken?: string) =>
+    post<{ status: string }>("/auth/reset-password", { email, code, newPassword, resetToken }),
   onboarding: (body: { role: ConnectRole; username: string; displayName: string; bio?: string }) =>
     post<{ user?: ConnectUser; token?: string }>("/auth/onboarding", body),
   me: () => get<{ user: ConnectUser }>("/auth/me"),

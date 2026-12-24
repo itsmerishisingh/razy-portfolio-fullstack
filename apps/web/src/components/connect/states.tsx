@@ -10,7 +10,7 @@ export function SetupState({
   message?: string;
 }) {
   return (
-    <div className="card p-6 text-center sm:p-8" role="status">
+    <div className="py-4 text-center" role="status">
       <p className="eyebrow">RAZY Connect</p>
       <p className="display mt-2 text-2xl font-semibold">Almost there</p>
       <p className="muted mx-auto mt-3 max-w-sm text-sm leading-6">

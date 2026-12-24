@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { asConnectError, connectApi } from "@/lib/connect-api";
@@ -12,7 +12,7 @@ export default function ForgotScreen() {
   return (
     <AuthShell
       title="Reset password"
-      sub="We will email you a 6-digit code to set a new password."
+      sub="We will email you a secure link (and code, if shown) to set a new password."
     >
       <ForgotForm />
     </AuthShell>
@@ -30,6 +30,30 @@ function ForgotForm() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [setup, setSetup] = useState(false);
+  const [resetToken, setResetToken] = useState<string | null>(null);
+
+  useEffect(() => {
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const accessToken = hash.get("access_token");
+    if (!accessToken) return;
+    setBusy(true);
+    connectApi
+      .verifyLink(accessToken, "reset")
+      .then((r) => {
+        if (r.resetToken) {
+          setResetToken(r.resetToken);
+          if (r.email) setEmail(r.email);
+          setStep("reset");
+          setInfo("Email verified from your link. Set a new password below.");
+        }
+        setBusy(false);
+      })
+      .catch((err) => {
+        setError(asConnectError(err).message);
+        setBusy(false);
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function handleError(err: unknown): void {
     const apiErr = asConnectError(err);
@@ -59,14 +83,14 @@ function ForgotForm() {
 
   async function reset(e: React.FormEvent) {
     e.preventDefault();
-    if (!isValidOtp(code)) {
+    if (!resetToken && !isValidOtp(code)) {
       setError("Enter the 6-digit code from your email.");
       return;
     }
     setBusy(true);
     setError(null);
     try {
-      await connectApi.resetPassword(email.trim(), code.trim(), newPassword);
+      await connectApi.resetPassword(email.trim(), code.trim(), newPassword, resetToken || undefined);
       router.replace("/app/login?notice=reset");
     } catch (err) {
       handleError(err);
@@ -116,7 +140,7 @@ function ForgotForm() {
           autoComplete="one-time-code"
           pattern="[0-9]{6}"
           maxLength={6}
-          required
+          required={!resetToken}
           value={code}
           onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
           placeholder="000000"

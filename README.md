@@ -170,11 +170,12 @@ See [`docs/TESTING.md`](docs/TESTING.md) and
   GitHub Actions run of `.github/workflows/android.yml` is the first real
   build; no APK/AAB exists until that run produces one. Release AAB is
   unsigned until the owner creates a keystore (see `docs/DEPLOYMENT.md`).
-- **RAZY Connect is built, backend deploy pending** — the `/app` shell and
-  `apps/api` service are complete and tested, but no Render/Railway service,
-  email provider (Resend/SMTP) or database connection is live yet, and the
-  Connect migration (`202612240003`) is not applied. Activation steps and
-  exactly what the owner must provide are in `docs/CONNECT_APP.md`.
+- **RAZY Connect login/chat is live on the site** — served by Next.js route
+  handlers (`/api/v1/connect/*`) on Vercel with Supabase (migration
+  `202612240003` applied) and Supabase Auth email verification. The
+  standalone `apps/api` service remains deploy-ready for Railway/Render;
+  custom SMTP is still needed for email delivery to arbitrary users
+  (Supabase built-in email is team-only). See `docs/CONNECT_APP.md`.
 - **Load test report** is a template until a real 100-user run is recorded —
   no invented numbers.
 - Rate limiting is in-memory per instance (see [`SECURITY.md`](SECURITY.md)

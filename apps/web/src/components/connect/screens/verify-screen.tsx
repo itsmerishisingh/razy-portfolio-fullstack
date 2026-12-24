@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { asConnectError, connectApi, setToken } from "@/lib/connect-api";
@@ -10,7 +10,7 @@ import { ErrorNotice, InfoNotice, SetupState } from "../states";
 
 export default function VerifyScreen() {
   return (
-    <AuthShell title="Verify your email" sub="Enter the 6-digit code we emailed you.">
+    <AuthShell title="Verify your email" sub="Tap the secure link in your email, or enter the 6-digit code if your email shows one.">
       <VerifyForm />
     </AuthShell>
   );
@@ -25,6 +25,26 @@ function VerifyForm() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [setup, setSetup] = useState(false);
+
+  useEffect(() => {
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const accessToken = hash.get("access_token");
+    if (!accessToken) return;
+    setBusy(true);
+    connectApi
+      .verifyLink(accessToken, "verify")
+      .then(({ token, user }) => {
+        if (token && user) {
+          setToken(token);
+          router.replace(postAuthRoute(user));
+        }
+      })
+      .catch((err) => {
+        setError(asConnectError(err).message);
+        setBusy(false);
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();

@@ -1,4 +1,17 @@
-# RAZY Connect — backend (`apps/api`)
+# RAZY Connect — backend
+
+> **Live route (2026-12-24):** login/create/OTP/chat are active on the
+> portfolio site itself — the API contract below is served by Next.js
+> route handlers at `/api/v1/connect/*` (apps/web/src/server/connect)
+> using the existing Supabase project (service-role, server-only) and
+> Supabase Auth email delivery (6-digit OTP configured, 600s expiry;
+> default Supabase email contains a secure sign-in link that completes
+> verification on the verify/forgot screens — code-in-email templates
+> need custom SMTP or a paid Supabase tier, and Supabase's built-in
+> email only delivers to project team members until custom SMTP is set).
+> The standalone Express service in `apps/api` remains deploy-ready for
+> Railway/Render (railway.json + apps/api/Dockerfile); set
+> NEXT_PUBLIC_CONNECT_API_URL to switch the frontend to it.
 
 RAZY Connect is the account layer inside the RAZY portfolio: visitors tap
 **Build / Contact**, land in Connect, create an account (email + password,
@@ -7,12 +20,9 @@ username, then discover people (Home feed / Search), follow, save, and chat
 1:1. Badges are derived: `admin` (DB flag, never self-assignable),
 `developer`, or `client`.
 
-> **Current state: complete code, honestly inactive.** No database or email
-> credentials are configured yet. The server starts, `GET /health` reports
-> `dbConfigured` / `emailConfigured`, DB endpoints return
-> `503 db_not_configured`, and account creation returns
-> `503 email_not_configured` **without creating an account** until the env
-> vars below are set. Nothing is faked.
+> The standalone `apps/api` service below still needs its env vars
+> (DATABASE_URL, JWT_SECRET, email transport) on Railway/Render; until
+> then it reports honest 503s. Nothing is faked.
 
 ## Stack
 
