@@ -1,0 +1,72 @@
+name: Android CI
+
+on:
+  push:
+    paths:
+      - "apps/android/**"
+      - ".github/workflows/android.yml"
+  pull_request:
+    paths:
+      - "apps/android/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/android
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # The Gradle wrapper jar is not committed (binary), so CI installs the
+      # pinned Gradle version directly. Locally, run `gradle wrapper` once or
+      # open the project in Android Studio, which generates the wrapper.
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Unit tests
+        run: gradle testDebugUnitTest --stacktrace
+
+      - name: Build debug APK (installable for testing)
+        run: gradle assembleDebug --stacktrace
+
+      # Unsigned until the owner creates a keystore and adds the signing
+      # secrets described in docs/DEPLOYMENT.md. Play Console rejects
+      # unsigned bundles; this step proves the release build compiles.
+      - name: Build release AAB (unsigned)
+        run: gradle bundleRelease --stacktrace
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: razy-portfolio-debug-apk
+          path: apps/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload release AAB (unsigned)
+        uses: actions/upload-artifact@v4
+        with:
+          name: razy-portfolio-release-aab-unsigned
+          path: apps/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+
+      - name: Upload unit test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: razy-portfolio-unit-test-reports
+          path: apps/android/app/build/reports/tests/
+          if-no-files-found: ignore
