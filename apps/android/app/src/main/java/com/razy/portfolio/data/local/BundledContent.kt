@@ -10,8 +10,8 @@ import com.razy.portfolio.data.model.Social
 import com.razy.portfolio.data.model.TimelineEntry
 
 /**
- * Real portfolio content bundled with the app, mirroring the web seed data in
- * apps/web/src/lib/data/*. Shown only when the live API is unreachable (for
+ * Real portfolio content bundled with the app, mirroring the web seed data
+ * under apps/web/src/lib/data. Shown only when the live API is unreachable (for
  * example before the domain is live), always with an offline notice.
  * Keep in step with the web seed when content changes.
  */
