@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- RAZY Connect: `/app` community app shell (bottom navigation, auth with
+  email OTP, Developer/Client onboarding + username suggestions, badges,
+  follows/saves, chat) and separate Express backend `apps/api` with
+  Render/Railway deploy configs, Connect DB migration and email templates.
+  Backend deployment pending owner credentials (see `docs/CONNECT_APP.md`).
+
 ### Pending
 
 - Apply Supabase schema/RLS/seed to project "RAzy" (blocked on reconnecting

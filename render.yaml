@@ -1,0 +1,29 @@
+# RAZY Connect API on Render (Blueprint).
+# Deploy: Render dashboard -> New -> Blueprint -> pick this repo.
+# Then fill every sync:false value in the service's Environment tab
+# (DATABASE_URL from Supabase, RESEND_API_KEY from Resend, ...).
+# Until DATABASE_URL + an email key are set, the service runs but reports
+# dbConfigured/emailConfigured = false on /health and returns honest 503s.
+services:
+  - type: web
+    name: razy-connect-api
+    runtime: node
+    rootDir: apps/api
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: APP_URL
+        sync: false

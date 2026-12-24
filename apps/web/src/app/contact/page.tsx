@@ -1,7 +1,8 @@
-import type { Metadata } from "next"; import { profile } from "@/lib/data/profile"; import ContactForm from "@/components/contact-form";
+import type { Metadata } from "next"; import Link from "next/link"; import { profile } from "@/lib/data/profile"; import ContactForm from "@/components/contact-form";
 export const metadata:Metadata={title:"Contact"};
 export default function Contact(){ return <main className="wrap py-12"><p className="eyebrow">Contact</p>
 <h1 className="display text-4xl md:text-5xl font-semibold mt-2">Start a project</h1>
+<section className="card mt-8 p-6 md:p-8 reveal"><p className="eyebrow">RAZY Connect</p><h2 className="display text-2xl md:text-3xl font-semibold mt-2">Chat in RAZY Connect</h2><p className="muted mt-2 max-w-xl leading-7">Fastest way to start: create a free account and message RAZY directly. Prefer email? The form below still works.</p><p className="mt-5"><Link href="/app" className="btn-accent">Open RAZY Connect</Link></p></section>
 <div className="grid md:grid-cols-[1fr_320px] gap-10 mt-10 items-start">
 <ContactForm/>
 <aside className="space-y-6"><div className="card p-6"><p className="eyebrow">Email</p>

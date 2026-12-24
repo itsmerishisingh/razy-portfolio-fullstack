@@ -18,6 +18,7 @@ servers:
 tags:
   - name: Public
   - name: Admin
+  - name: Connect
 security: []
 paths:
   /api/v1/health:
@@ -230,6 +231,515 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Envelope'
+  # ---------------------------------------------------------------------------
+  # RAZY Connect API (apps/api, deployed separately on Render/Railway).
+  # Same /api/v1 base path and { ok, data, error } envelope as above.
+  # Auth: Authorization: Bearer <JWT> where noted. See docs/CONNECT_APP.md.
+  # ---------------------------------------------------------------------------
+  /api/v1/auth/check-email:
+    post:
+      tags: [Connect]
+      summary: Check whether an account exists for an email
+      operationId: connectCheckEmail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        '200':
+          description: "{ exists, emailVerified }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/auth/create:
+    post:
+      tags: [Connect]
+      summary: Create account and send email verification OTP
+      operationId: connectCreateAccount
+      description: |
+        201 { status: otp_sent, email }. Existing email -> 409
+        error.code=account_exists, error.redirect=login. No email transport
+        configured -> 503 error.code=email_not_configured and no account is
+        created.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string, maxLength: 80 }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8, maxLength: 128 }
+      responses:
+        '201':
+          description: OTP sent
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/auth/login:
+    post:
+      tags: [Connect]
+      summary: Log in with email and password
+      operationId: connectLogin
+      description: |
+        No account -> 404 error.code=account_not_found, error.redirect=create.
+        Wrong password -> 401. Unverified email -> fresh OTP sent and 403
+        error.code=email_not_verified. Success -> { token, user }.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200':
+          description: "{ token, user }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/auth/verify-otp:
+    post:
+      tags: [Connect]
+      summary: Verify email with the 6-digit OTP
+      operationId: connectVerifyOtp
+      description: |
+        OTP rules: 10-minute expiry, one-time, max 5 attempts. Failures are
+        400 with error.code otp_invalid, otp_expired, otp_used or otp_locked.
+        Success -> { token, user }.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, code]
+              properties:
+                email: { type: string, format: email }
+                code: { type: string, pattern: '^\d{6}$' }
+      responses:
+        '200':
+          description: "{ token, user }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/auth/resend-otp:
+    post:
+      tags: [Connect]
+      summary: Resend a verification or password-reset OTP
+      operationId: connectResendOtp
+      description: |
+        60-second cooldown -> 429 error.code=otp_cooldown with
+        error.retryAfterSeconds.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, purpose]
+              properties:
+                email: { type: string, format: email }
+                purpose: { type: string, enum: [verify, reset] }
+      responses:
+        '200':
+          description: "{ status: otp_sent }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/auth/forgot:
+    post:
+      tags: [Connect]
+      summary: Request a password-reset OTP
+      operationId: connectForgot
+      description: No account -> 404 error.code=account_not_found, error.redirect=create.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        '200':
+          description: "{ status: otp_sent, email }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/auth/reset-password:
+    post:
+      tags: [Connect]
+      summary: Reset password with the reset OTP
+      operationId: connectResetPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, code, newPassword]
+              properties:
+                email: { type: string, format: email }
+                code: { type: string, pattern: '^\d{6}$' }
+                newPassword: { type: string, minLength: 8, maxLength: 128 }
+      responses:
+        '200':
+          description: "{ status: password_reset }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/auth/me:
+    get:
+      tags: [Connect]
+      summary: Current user from Bearer JWT
+      operationId: connectMe
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: "{ user }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/auth/onboarding:
+    post:
+      tags: [Connect]
+      summary: Create profile (role developer/client + username)
+      operationId: connectOnboarding
+      description: |
+        role=admin -> 400 role_not_allowed (admin is a DB flag). Taken
+        username -> 409 error.code=username_taken with error.suggestions
+        (each verified available).
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role, username, displayName]
+              properties:
+                role: { type: string, enum: [developer, client] }
+                username: { type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9._]{2,23}$' }
+                displayName: { type: string, maxLength: 80 }
+                bio: { type: string, maxLength: 280 }
+      responses:
+        '201':
+          description: "{ profile }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/users/username-available:
+    get:
+      tags: [Connect]
+      summary: Username availability with checked suggestions
+      operationId: connectUsernameAvailable
+      parameters:
+        - name: u
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: "{ username, available, suggestions }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/users/search:
+    get:
+      tags: [Connect]
+      summary: Search profiles by username or display name
+      operationId: connectSearchUsers
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: role
+          in: query
+          schema: { type: string, enum: [developer, client] }
+      responses:
+        '200':
+          description: "{ users: [profileCard] }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/feed:
+    get:
+      tags: [Connect]
+      summary: Discovery feed of real profiles (newest first)
+      operationId: connectFeed
+      parameters:
+        - name: role
+          in: query
+          schema: { type: string, enum: [developer, client] }
+      responses:
+        '200':
+          description: "{ users: [profileCard] }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/users/{username}:
+    get:
+      tags: [Connect]
+      summary: Public profile by username
+      operationId: connectGetUser
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: "{ profile }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/follows/{userId}:
+    post:
+      tags: [Connect]
+      summary: Follow a user
+      operationId: connectFollow
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: "{ status: following, userId }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Connect]
+      summary: Unfollow a user
+      operationId: connectUnfollow
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: "{ status: unfollowed, userId }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/following:
+    get:
+      tags: [Connect]
+      summary: Profiles the current user follows
+      operationId: connectFollowing
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: "{ users: [profileCard] }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/saves:
+    post:
+      tags: [Connect]
+      summary: Save a profile
+      operationId: connectSave
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [targetUserId]
+              properties:
+                targetUserId: { type: string, format: uuid }
+      responses:
+        '200':
+          description: "{ status: saved, userId }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/saves/{targetUserId}:
+    delete:
+      tags: [Connect]
+      summary: Unsave a profile
+      operationId: connectUnsave
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: targetUserId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: "{ status: unsaved, userId }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/saved:
+    get:
+      tags: [Connect]
+      summary: Profiles the current user saved
+      operationId: connectSaved
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: "{ users: [profileCard] }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/conversations:
+    post:
+      tags: [Connect]
+      summary: Start (or reuse) a 1:1 conversation
+      operationId: connectStartConversation
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: string, format: uuid }
+      responses:
+        '200':
+          description: "{ conversation: { id, otherUser, lastMessage, updatedAt } }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    get:
+      tags: [Connect]
+      summary: List my conversations (polling-friendly)
+      operationId: connectListConversations
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: "{ conversations: [...] }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/conversations/{id}/messages:
+    get:
+      tags: [Connect]
+      summary: List messages in a conversation (participants only)
+      operationId: connectListMessages
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: "{ messages: [{ id, senderId, body, createdAt }] }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Connect]
+      summary: Send a message
+      operationId: connectSendMessage
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: { type: string, minLength: 1, maxLength: 2000 }
+      responses:
+        '201':
+          description: "{ message }"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Envelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
 components:
   securitySchemes:
     bearerAuth:
@@ -291,6 +801,12 @@ components:
             $ref: '#/components/schemas/Envelope'
     BadRequest:
       description: Validation error (error.code = VALIDATION_ERROR)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Envelope'
+    Conflict:
+      description: Conflict (e.g. error.code = account_exists or username_taken)
       content:
         application/json:
           schema:

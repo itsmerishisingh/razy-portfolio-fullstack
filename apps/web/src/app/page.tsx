@@ -7,7 +7,7 @@ export default function Home(){ return <main>
     <div className="reveal"><p className="eyebrow">Ranchi, India — Remote worldwide</p>
     <h1 className="display text-5xl md:text-6xl font-semibold leading-[1.05] mt-4">Websites & apps,<br/>built properly<span className="accent">.</span></h1>
     <p className="muted text-lg leading-8 mt-6 max-w-xl">I am {profile.name}, founder of <strong>RAZY</strong> ({profile.studio}) — {profile.role}. {profile.summary}</p>
-    <div className="flex flex-wrap gap-3 mt-8"><Link href="/contact" className="btn-accent">Start a project</Link><Link href="/projects" className="btn-outline">See projects</Link></div>
+    <div className="flex flex-wrap items-center gap-3 mt-8"><Link href="/app" className="btn-accent">Build with RAZY</Link><Link href="/projects" className="btn-outline">See projects</Link><Link href="/contact" className="link text-sm">or use the contact form</Link></div>
     <p className="muted text-sm mt-6">Websites from ₹5,999 · With admin panel ₹12,999 · Full-stack SaaS ₹25,000+</p></div>
     <figure className="card p-3 reveal"><Image src="/rishi.jpg" alt="Portrait of Rishi Singh" width={150} height={150} className="w-full" priority/>
     <figcaption className="text-sm muted mt-3 px-1 pb-1">{profile.name} — {profile.brand}, since 2025</figcaption></figure>
@@ -26,5 +26,5 @@ export default function Home(){ return <main>
   <section className="wrap py-10"><div className="card p-8 md:p-10 reveal"><p className="eyebrow">Next step</p>
     <h2 className="display text-3xl md:text-4xl font-semibold mt-2">Tell me what you want to build.</h2>
     <p className="muted mt-3">Email <a className="link" href={`mailto:${profile.email}`}>{profile.email}</a> or use the contact form. Scope and price are confirmed before work starts.</p>
-    <p className="mt-6"><Link href="/contact" className="btn-accent">Contact RAZY</Link></p></div></section>
+    <p className="mt-6 flex flex-wrap items-center gap-3"><Link href="/app" className="btn-accent">Chat in RAZY Connect</Link><Link href="/contact" className="link text-sm">or use the contact form</Link></p></div></section>
 </main>; }

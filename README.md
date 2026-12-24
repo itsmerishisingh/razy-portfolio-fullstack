@@ -23,6 +23,16 @@ versioned JSON API and an admin dashboard, backed by Supabase
   [`docs/openapi.yaml`](docs/openapi.yaml) / [`docs/API.md`](docs/API.md).
 - **Admin** — Supabase Auth sign-in, allow-list based admin roles, contact
   inbox with status workflow, project management, audit log.
+- **RAZY Connect** (`/app`) — client/developer community app shell with
+  native bottom navigation (Home, Search, Saved, Following, Chat, Profile),
+  email + password accounts with email OTP verification, Developer/Client
+  onboarding with username availability + suggestions, distinct
+  Client/Developer/Admin badges, follows, saves and client↔developer chat.
+  Backend is a separate Express service (`apps/api`) deployable on Render
+  (`render.yaml`) or Railway (`railway.json` + Dockerfile); see
+  [`docs/CONNECT_APP.md`](docs/CONNECT_APP.md). Login/chat activate only
+  after the backend, database and email provider are configured — until
+  then the app shows an honest setup state, never fake success.
 - **Android app** — Kotlin + Jetpack Compose client of the same `/api/v1`
   API (`apps/android`): Home, Projects + details, Skills, Services, About,
   Contact, Settings. Offline-first: live API, then on-device cache, then
@@ -160,6 +170,11 @@ See [`docs/TESTING.md`](docs/TESTING.md) and
   GitHub Actions run of `.github/workflows/android.yml` is the first real
   build; no APK/AAB exists until that run produces one. Release AAB is
   unsigned until the owner creates a keystore (see `docs/DEPLOYMENT.md`).
+- **RAZY Connect is built, backend deploy pending** — the `/app` shell and
+  `apps/api` service are complete and tested, but no Render/Railway service,
+  email provider (Resend/SMTP) or database connection is live yet, and the
+  Connect migration (`202612240003`) is not applied. Activation steps and
+  exactly what the owner must provide are in `docs/CONNECT_APP.md`.
 - **Load test report** is a template until a real 100-user run is recorded —
   no invented numbers.
 - Rate limiting is in-memory per instance (see [`SECURITY.md`](SECURITY.md)

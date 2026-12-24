@@ -1,6 +1,7 @@
-import Link from "next/link"; import { profile } from "@/lib/data/profile";
+"use client";
+import Link from "next/link"; import { usePathname } from "next/navigation"; import { profile } from "@/lib/data/profile";
 const legal=[["Privacy","/privacy"],["Terms","/terms"],["Cookies","/cookies"],["Disclaimer","/disclaimer"],["Copyright","/copyright"],["Acceptable Use","/acceptable-use"],["Data Deletion","/data-deletion"],["Open Source","/open-source-licenses"],["Third-Party Licenses","/third-party-licenses"],["Software License","/software-license"],["Accessibility","/accessibility"]];
-export default function Footer(){ return (
+export default function Footer(){ const pathname=usePathname()||""; if(pathname==="/app"||pathname.startsWith("/app/")) return null; return (
 <footer className="site-footer"><div className="wrap py-10 grid gap-8 md:grid-cols-3">
   <div><p className="display text-xl font-semibold">RAZY<span className="accent">.</span></p>
   <p className="muted text-sm mt-2">{profile.name} — {profile.role}.<br/>{profile.location} · {profile.availability}</p>
