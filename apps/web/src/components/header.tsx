@@ -6,5 +6,6 @@ export default function Header(){ const pathname=usePathname()||""; if(pathname=
   <Link href="/" className="display text-2xl font-semibold tracking-tight" aria-label="RAZY home">RAZY<span className="accent">.</span></Link>
   <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm ml-auto">
     {links.map(([label,href])=><Link key={href} href={href} className="navlink">{label}</Link>)}
+    <Link href="/app/login" className="btn-outline-sm">Login</Link>
     <Link href="/resume" className="btn-accent-sm">Resume</Link><ThemeToggle/>
   </nav></div></header>); }
