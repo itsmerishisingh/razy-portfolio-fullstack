@@ -1,0 +1,3 @@
+export function EmptyState({title,children}:{title:string;children?:React.ReactNode}){ return <div className="card p-8 text-center"><p className="display text-xl font-semibold">{title}</p>{children?<div className="muted mt-2 text-sm">{children}</div>:null}</div>; }
+export function LoadingState(){ return <div className="card p-8 text-center muted" role="status">Loading…</div>; }
+export function ErrorState({message}:{message:string}){ return <div className="card p-8 text-center" role="alert"><p className="display text-xl font-semibold">Something went wrong</p><p className="muted mt-2 text-sm">{message}</p></div>; }

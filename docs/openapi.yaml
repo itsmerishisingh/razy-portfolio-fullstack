@@ -1,0 +1,327 @@
+openapi: 3.0.3
+info:
+  title: RAZY Portfolio API
+  version: 1.0.0
+  description: |
+    Public + admin JSON API for the RAZY portfolio (web and Android clients).
+    All responses use a consistent envelope: `{ ok, data, error }`.
+    Public endpoints need no auth. Admin endpoints require a Supabase Auth
+    bearer token belonging to a user with an `admin_roles` row.
+  contact:
+    name: Rishi Singh (RAZY)
+    email: officialrishiistudios@gmail.com
+servers:
+  - url: http://localhost:3000
+    description: Local development
+  - url: https://razy.isroot.in
+    description: Production (update if the deployment domain differs)
+tags:
+  - name: Public
+  - name: Admin
+security: []
+paths:
+  /api/v1/health:
+    get:
+      tags: [Public]
+      summary: Health check
+      operationId: getHealth
+      responses:
+        '200':
+          description: Service status, version, and active content source (supabase or fallback)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+  /api/v1/profile:
+    get:
+      tags: [Public]
+      summary: Owner profile (name, brand, role, location, contact email, socials)
+      operationId: getProfile
+      responses:
+        '200':
+          description: Profile object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+  /api/v1/projects:
+    get:
+      tags: [Public]
+      summary: List published projects
+      operationId: listProjects
+      parameters:
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: featured
+          in: query
+          schema: { type: boolean }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: Array of projects with pagination meta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+  /api/v1/projects/{slug}:
+    get:
+      tags: [Public]
+      summary: Get one published project by slug
+      operationId: getProject
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/EnvelopeOk' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/skills:
+    get:
+      tags: [Public]
+      summary: Skills grouped by category
+      operationId: listSkills
+      responses:
+        '200': { $ref: '#/components/responses/EnvelopeOk' }
+  /api/v1/blog:
+    get:
+      tags: [Public]
+      summary: List published blog posts
+      operationId: listBlog
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200': { $ref: '#/components/responses/EnvelopeOk' }
+  /api/v1/blog/{slug}:
+    get:
+      tags: [Public]
+      summary: Get one published blog post by slug
+      operationId: getBlogPost
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/EnvelopeOk' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/faq:
+    get:
+      tags: [Public]
+      summary: Frequently asked questions
+      operationId: listFaq
+      responses:
+        '200': { $ref: '#/components/responses/EnvelopeOk' }
+  /api/v1/contact:
+    post:
+      tags: [Public]
+      summary: Submit a contact message
+      description: |
+        Validated server-side, rate-limited, honeypot-checked, then stored
+        via the service role. There is no direct database insert path.
+      operationId: submitContact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactInput'
+      responses:
+        '201':
+          description: Message accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /api/v1/admin/stats:
+    get:
+      tags: [Admin]
+      summary: Dashboard counts (projects, messages by status, posts)
+      operationId: adminStats
+      security:
+        - bearerAuth: []
+      responses:
+        '200': { $ref: '#/components/responses/EnvelopeOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/admin/messages:
+    get:
+      tags: [Admin]
+      summary: List contact messages
+      operationId: adminListMessages
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [new, read, replied, archived] }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200': { $ref: '#/components/responses/EnvelopeOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/admin/messages:
+    patch:
+      tags: [Admin]
+      summary: Update a contact message status
+      operationId: adminUpdateMessage
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, status]
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                status:
+                  type: string
+                  enum: [new, read, replied, archived]
+      responses:
+        '200': { $ref: '#/components/responses/EnvelopeOk' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/admin/projects:
+    post:
+      tags: [Admin]
+      summary: Create a project
+      operationId: adminCreateProject
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectInput'
+      responses:
+        '201': { $ref: '#/components/responses/EnvelopeOk' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: Slug already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Supabase Auth access token for a user with an admin_roles row.
+  schemas:
+    Envelope:
+      type: object
+      required: [ok, data, error]
+      properties:
+        ok:
+          type: boolean
+        data:
+          nullable: true
+          description: Payload on success; null on error.
+        error:
+          nullable: true
+          type: string
+          description: Error message on failure; null on success.
+    ContactInput:
+      type: object
+      required: [name, email, message]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        email: { type: string, format: email, maxLength: 254 }
+        subject: { type: string, maxLength: 200 }
+        message: { type: string, minLength: 1, maxLength: 5000 }
+        website:
+          type: string
+          description: Honeypot field — real users leave it empty; filled values are rejected.
+    ProjectInput:
+      type: object
+      required: [slug, title]
+      properties:
+        slug: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' }
+        title: { type: string, maxLength: 160 }
+        category: { type: string }
+        description: { type: string }
+        live_url: { type: string, format: uri, nullable: true }
+        repo_url: { type: string, format: uri, nullable: true }
+        image_url: { type: string, format: uri, nullable: true }
+        tags:
+          type: array
+          items: { type: string }
+        featured: { type: boolean, default: false }
+        sort_order: { type: integer, default: 0 }
+        status:
+          type: string
+          enum: [published, draft, archived]
+          default: published
+  responses:
+    EnvelopeOk:
+      description: Success envelope
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Envelope'
+    BadRequest:
+      description: Validation error (error.code = VALIDATION_ERROR)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Envelope'
+    Unauthorized:
+      description: Missing or invalid bearer token (error.code = UNAUTHORIZED)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Envelope'
+    Forbidden:
+      description: Authenticated but not an admin (error.code = FORBIDDEN)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Envelope'
+    NotFound:
+      description: Resource not found (error.code = NOT_FOUND)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Envelope'
+    TooManyRequests:
+      description: Rate limit exceeded (error.code = RATE_LIMITED); see Retry-After header
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Envelope'
+    ServiceUnavailable:
+      description: Database not configured/reachable for a write (error.code = SERVICE_UNAVAILABLE)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Envelope'

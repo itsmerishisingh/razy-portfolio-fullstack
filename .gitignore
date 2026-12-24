@@ -1,0 +1,65 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js / build output
+.next/
+out/
+build/
+dist/
+.turbo/
+.vercel/
+
+# Environment files — never commit secrets (.env.example is the template)
+.env
+.env.*
+!.env.example
+apps/web/.env.local
+
+# Logs & runtime
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Test artifacts & coverage
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+blob-report/
+
+# Load-test results (record summaries in docs/LOAD_TEST_REPORT.md instead)
+loadtest/results*.json
+loadtest/*-results.json
+
+# Database dumps (may contain contact messages)
+*.dump
+*.sql.gz
+
+# Android / Gradle
+.gradle/
+apps/android/build/
+apps/android/app/build/
+apps/android/.gradle/
+apps/android/local.properties
+apps/android/captures/
+*.iml
+.idea/
+*.apk
+*.aab
+
+# Signing keystores — NEVER commit
+*.jks
+*.keystore
+keystore.properties
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*~
