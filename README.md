@@ -173,9 +173,11 @@ See [`docs/TESTING.md`](docs/TESTING.md) and
 - **RAZY Connect login/chat is live on the site** — served by Next.js route
   handlers (`/api/v1/connect/*`) on Vercel with Supabase (migration
   `202612240003` applied) and Supabase Auth email verification. The
-  standalone `apps/api` service remains deploy-ready for Railway/Render;
-  custom SMTP is still needed for email delivery to arbitrary users
-  (Supabase built-in email is team-only). See `docs/CONNECT_APP.md`.
+  standalone `apps/api` service remains deploy-ready for Railway/Render.
+  OTP email uses Gmail SMTP (real 6-digit code to any user) once
+  `SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASS/EMAIL_FROM` env is set in
+  Vercel; until then it falls back to Supabase Auth email (team-only on
+  the free tier). See `docs/CONNECT_APP.md`.
 - **Load test report** is a template until a real 100-user run is recorded —
   no invented numbers.
 - Rate limiting is in-memory per instance (see [`SECURITY.md`](SECURITY.md)

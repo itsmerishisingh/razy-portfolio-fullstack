@@ -5,8 +5,10 @@
  * Express service (apps/api) for Render/Railway. To activate login without
  * waiting for new hosting/email signups, the same API contract is served
  * here from Next.js route handlers (/api/v1/connect/*) using the existing
- * Supabase project (service-role client, server-only) and Supabase Auth
- * email OTP delivery. apps/api stays in the repo for a future
+ * Supabase project (service-role client, server-only). OTP email goes
+ * via SMTP (Gmail route, real 6-digit code to any recipient) when
+ * SMTP_HOST/SMTP_USER/SMTP_PASS env is set, else Supabase Auth email
+ * (secure link, team-only on free tier). apps/api stays for a future
  * Render/Railway deploy; the frontend can switch via
  * NEXT_PUBLIC_CONNECT_API_URL.
  *
@@ -16,11 +18,12 @@
  * expiry, one-time use and attempt lock. Session JWTs are HS256 signed
  * with a server-only secret. Admin (is_admin) is never self-assignable.
  */
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { env } from "../config/env";
 import { getSupabaseAdmin } from "../supabase/server-client";
+import { sendOtpEmail, smtpConfig } from "./email";
 
 export class ConnectError extends Error {
   status: number;
@@ -204,6 +207,9 @@ async function latestOtp(userId: string, purpose: string): Promise<Row | null> {
   return data;
 }
 
+export const otpCodeHash = (userId: string, purpose: string, code: string) =>
+  `smtp:${createHash("sha256").update(`razy-connect-otp:${userId}:${purpose}:${code}`).digest("hex")}`;
+
 async function issueOtp(user: Row, purpose: "verify" | "reset"): Promise<void> {
   const latest = await latestOtp(user.id, purpose);
   if (latest) {
@@ -212,6 +218,35 @@ async function issueOtp(user: Row, purpose: "verify" | "reset"): Promise<void> {
       const retryAfterSeconds = Math.ceil((OTP_COOLDOWN_MS - elapsed) / 1000);
       throw new ConnectError(429, "otp_cooldown", `Please wait ${retryAfterSeconds} seconds before requesting a new code.`, { retryAfterSeconds });
     }
+  }
+  const smtp = smtpConfig();
+  if (smtp) {
+    // Gmail SMTP route: real 6-digit code to any recipient. Only the
+    // scoped SHA-256 hash is stored; expiry/cooldown/attempt rules below
+    // are identical to the Supabase-link fallback.
+    const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+    const now = new Date();
+    await db().from("otp_codes").update({ used_at: now.toISOString() }).eq("user_id", user.id).eq("purpose", purpose).is("used_at", null);
+    const { data: row, error: insertError } = await db()
+      .from("otp_codes")
+      .insert({
+        user_id: user.id,
+        purpose,
+        code_hash: otpCodeHash(user.id, purpose, code),
+        expires_at: new Date(now.getTime() + OTP_EXPIRY_MS).toISOString(),
+        created_at: now.toISOString(),
+      })
+      .select("id")
+      .single();
+    if (insertError || !row)
+      throw new ConnectError(502, "email_send_failed", "The verification email could not be sent right now. Please try again in a few minutes.");
+    try {
+      await sendOtpEmail(smtp, user.email, purpose, { name: user.name || "there", code, appUrl: `${env.siteUrl}/app` });
+    } catch {
+      await db().from("otp_codes").delete().eq("id", row.id);
+      throw new ConnectError(502, "email_send_failed", "The verification email could not be sent right now. Please try again in a few minutes.");
+    }
+    return;
   }
   const redirectPage = purpose === "verify" ? "verify" : "forgot";
   const { error } = await anon().auth.signInWithOtp({
@@ -247,7 +282,14 @@ async function verifyOtpCode(user: Row, purpose: "verify" | "reset", code: strin
   if (latest.used_at) throw bad("otp_used", "That code has already been used. Request a new code.");
   if (Date.now() > new Date(latest.expires_at).getTime()) throw bad("otp_expired", "That code has expired. Request a new code.");
   if (latest.attempts >= OTP_MAX_ATTEMPTS) throw bad("otp_locked", "Too many wrong attempts. Request a new code.");
-  const { error } = await anon().auth.verifyOtp({ email: user.email, token: code, type: "email" });
+  let error: unknown = null;
+  if (typeof latest.code_hash === "string" && latest.code_hash.startsWith("smtp:")) {
+    const expected = Buffer.from(otpCodeHash(user.id, purpose, code));
+    const actual = Buffer.from(latest.code_hash);
+    if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) error = new Error("otp mismatch");
+  } else {
+    ({ error } = await anon().auth.verifyOtp({ email: user.email, token: code, type: "email" }));
+  }
   if (error) {
     const attempts = (latest.attempts ?? 0) + 1;
     await db().from("otp_codes").update({ attempts }).eq("id", latest.id);

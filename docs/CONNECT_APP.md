@@ -3,12 +3,14 @@
 > **Live route (2026-12-24):** login/create/OTP/chat are active on the
 > portfolio site itself — the API contract below is served by Next.js
 > route handlers at `/api/v1/connect/*` (apps/web/src/server/connect)
-> using the existing Supabase project (service-role, server-only) and
-> Supabase Auth email delivery (6-digit OTP configured, 600s expiry;
-> default Supabase email contains a secure sign-in link that completes
-> verification on the verify/forgot screens — code-in-email templates
-> need custom SMTP or a paid Supabase tier, and Supabase's built-in
-> email only delivers to project team members until custom SMTP is set).
+> using the existing Supabase project (service-role, server-only).
+> OTP email: when `SMTP_HOST/SMTP_USER/SMTP_PASS` env is set on Vercel,
+> a real 6-digit code is emailed via SMTP to any recipient (Gmail route
+> chosen 2026-12-24: `smtp.gmail.com:587` + Gmail App Password as
+> `SMTP_PASS`; free Gmail allows roughly 500 recipients/day). Without
+> SMTP env it falls back to Supabase Auth email (secure sign-in link;
+> free built-in email only delivers to project team members). Resend
+> cannot send from razy.dpdns.org — it rejects free public domains.
 > The standalone Express service in `apps/api` remains deploy-ready for
 > Railway/Render (railway.json + apps/api/Dockerfile); set
 > NEXT_PUBLIC_CONNECT_API_URL to switch the frontend to it.
@@ -109,8 +111,8 @@ See `apps/api/.env.example`. Summary:
 | `DATABASE_URL` | Supabase Postgres connection string (pooler URI for hosted deploys) |
 | `JWT_SECRET` | Long random secret; required in production |
 | `RESEND_API_KEY` | Preferred email transport |
-| `SMTP_HOST/PORT/USER/PASS` | Alternative email transport (used if no Resend key) |
-| `EMAIL_FROM` | Sender, e.g. `RAZY <hello@razy.dpdns.org>` (domain must be verified with the provider) |
+| `SMTP_HOST/PORT/USER/PASS` | SMTP email transport — Gmail route: `smtp.gmail.com`, `587`, Gmail address, Gmail App Password (apps/api: used if no Resend key; apps/web: preferred when set) |
+| `EMAIL_FROM` | Sender, e.g. `RAZY Connect <your-gmail@gmail.com>` for Gmail SMTP (must match the Gmail account) |
 | `EMAIL_DEV_CONSOLE` | `true` + development only: print OTP mail to console |
 | `CORS_ORIGINS` | Comma-separated allowed browser origins |
 | `APP_URL` | Public portfolio URL used in emails |
@@ -122,9 +124,13 @@ See `apps/api/.env.example`. Summary:
 1. **Supabase**: reconnect / open the project, apply migrations
    `202612240001`, `202612240002`, then `202612240003_connect_app.sql`
    (SQL editor or CLI). Copy the database connection string.
-2. **Email**: create a Resend account, verify the sending domain
-   (`razy.dpdns.org` DNS records), create an API key. (Or provide SMTP
-   credentials instead.)
+2. **Email (Gmail SMTP route)**: enable 2-Step Verification on the Gmail
+   account, create a Gmail App Password, and set `SMTP_HOST=smtp.gmail.com`,
+   `SMTP_PORT=587`, `SMTP_USER=<gmail>`, `SMTP_PASS=<app password>`,
+   `EMAIL_FROM=RAZY Connect <<gmail>>` in Vercel (live site) and Railway
+   (apps/api). Free Gmail sending limit is roughly 500 recipients/day.
+   (Resend needs an owned domain; razy.dpdns.org is rejected as a free
+   public domain.)
 3. **Deploy the API** — Render (Blueprint `render.yaml`, service
    `razy-connect-api`, root `apps/api`) **or** Railway (`railway.json` +
    `apps/api/Dockerfile`). Set `DATABASE_URL`, `RESEND_API_KEY`,
