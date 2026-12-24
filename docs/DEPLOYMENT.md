@@ -64,14 +64,30 @@ ship them to browsers.
 
 ## 3. Android (GitHub Actions)
 
-The Android workflow builds the app in CI on pushes touching
-`apps/android/**`:
+The Android app source lives in `apps/android` (Kotlin + Jetpack Compose,
+JDK 17, compile/target SDK 34, Gradle 8.9). It was authored and statically
+verified on a machine without a JDK/Android SDK, so the **first real
+compile is the first CI run** — treat a red first run as a build fix to
+make, not a surprise.
 
+`.github/workflows/android.yml` runs on pushes/PRs touching
+`apps/android/**` (and manually via workflow_dispatch):
+
+- Unit tests (`testDebugUnitTest`) with reports uploaded as an artifact.
 - Debug APK artifact on every build (installable for testing).
-- Release AAB when signing secrets are present (below).
+- Release AAB artifact (`bundleRelease`), **unsigned** until the signing
+  secrets below exist. Play Console rejects unsigned bundles.
 
-Point the app at the production API base URL via its build config
-(`API_BASE_URL`) before a release build; no Supabase keys go in the app.
+The Gradle wrapper jar is not committed (binary file); CI installs Gradle
+8.9 directly via `gradle/actions/setup-gradle`. Locally, open the project
+in Android Studio or run `gradle wrapper` once to generate the wrapper.
+
+The app points at the production API by default: `API_BASE_URL` in
+`apps/android/app/build.gradle.kts` is `https://www.razy.dpdns.org/`
+(override with `-PAPI_BASE_URL=...` for staging). No Supabase keys or other
+secrets go in the app — it only calls the public `/api/v1` endpoints, and
+shows bundled real content with an offline notice until the domain/API is
+live.
 
 ### Release signing (owner steps)
 
@@ -108,7 +124,7 @@ uploads while Google holds the final signing key.
 | Workflow | Trigger | Checks |
 | --- | --- | --- |
 | `.github/workflows/web-ci.yml` | push/PR touching `apps/web/**` | install, lint, typecheck, test, build (Node 20 + 22) |
-| Android workflow | push/PR touching `apps/android/**` | Gradle build, unit tests, APK/AAB artifacts |
+| `.github/workflows/android.yml` | push/PR touching `apps/android/**`, manual | JDK 17, unit tests, debug APK + unsigned release AAB artifacts |
 
 ## 5. Post-deploy checklist
 

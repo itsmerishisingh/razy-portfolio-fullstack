@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Matches the web palette in apps/web/src/app/globals.css -->
+    <color name="paper">#F7F2EA</color>
+    <color name="ink">#1C1917</color>
+    <color name="accent">#C2410C</color>
+    <color name="launcher_background">#000000</color>
+</resources>

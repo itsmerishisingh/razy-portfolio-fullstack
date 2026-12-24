@@ -23,8 +23,12 @@ versioned JSON API and an admin dashboard, backed by Supabase
   [`docs/openapi.yaml`](docs/openapi.yaml) / [`docs/API.md`](docs/API.md).
 - **Admin** — Supabase Auth sign-in, allow-list based admin roles, contact
   inbox with status workflow, project management, audit log.
-- **Android app** — planned as a client of the same `/api/v1` API; not
-  included in this delivery (see Status).
+- **Android app** — Kotlin + Jetpack Compose client of the same `/api/v1`
+  API (`apps/android`): Home, Projects + details, Skills, Services, About,
+  Contact, Settings. Offline-first: live API, then on-device cache, then
+  bundled real content, with the source shown honestly on screen. Built by
+  GitHub Actions (debug APK + unsigned release AAB); see Status for the
+  signing caveat.
 - **Database** — normalised Postgres schema (11 tables), RLS on every table,
   seeded with real content: 28 projects, 51 skills, experience, education,
   services. Public reads see published content only; contact messages are
@@ -58,6 +62,7 @@ Database/ERD/RLS matrix: [`docs/DATABASE.md`](docs/DATABASE.md).
 razy-portfolio-fullstack/
 ├── apps/
 │   ├── web/                  # Next.js App Router (site + /api/v1 + admin)
+│   └── android/              # Kotlin + Compose app (same /api/v1 API)
 ├── supabase/
 │   ├── migrations/           # schema + RLS policies (apply in order)
 │   ├── seed.sql              # real content seed (idempotent)
@@ -67,7 +72,7 @@ razy-portfolio-fullstack/
 ├── loadtest/                 # k6 + Node load tests (100 users)
 ├── scripts/
 │   └── smoke-routes.mjs      # fetch every route, PASS/FAIL table
-├── .github/workflows/        # web CI
+├── .github/workflows/        # web CI + Android build
 ├── .env.example              # all env vars (placeholders only)
 └── README.md
 ```
@@ -105,8 +110,13 @@ Apply migrations + seed and create the first admin by following
 
 ### Android
 
-Not included in this delivery. The `/api/v1` API is the contract a future
-Android client will consume; signing/Play notes are in
+Source is in [`apps/android`](apps/android/README.md) (JDK 17, Android SDK
+34, Gradle 8.9). The API origin is configured in one place
+(`API_BASE_URL` in `apps/android/app/build.gradle.kts`, default
+`https://www.razy.dpdns.org/`); no secrets ship in the app. CI
+(`.github/workflows/android.yml`) runs unit tests and builds a debug APK
+plus a release AAB on pushes touching `apps/android/**`. Release builds are
+**unsigned** until the owner creates a keystore — signing/Play steps are in
 [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ## API summary
@@ -144,8 +154,12 @@ See [`docs/TESTING.md`](docs/TESTING.md) and
   token for project "RAzy" is currently invalid (401); reconnect, then apply
   per `supabase/README.md`. Until then the site serves fallback content and
   contact/admin writes are unavailable.
-- **Android app is not included in this delivery** — the API contract for a
-  future client is documented in `docs/API.md`.
+- **Android app source is included; first compile happens in CI** — the
+  build machine used for this delivery has no JDK/Android SDK, so the app
+  was statically verified only (XML/resources/Kotlin structure). The first
+  GitHub Actions run of `.github/workflows/android.yml` is the first real
+  build; no APK/AAB exists until that run produces one. Release AAB is
+  unsigned until the owner creates a keystore (see `docs/DEPLOYMENT.md`).
 - **Load test report** is a template until a real 100-user run is recorded —
   no invented numbers.
 - Rate limiting is in-memory per instance (see [`SECURITY.md`](SECURITY.md)
