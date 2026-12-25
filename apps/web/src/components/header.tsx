@@ -3,9 +3,11 @@ import Link from "next/link"; import { usePathname } from "next/navigation"; imp
 const links=[["About","/about"],["Projects","/projects"],["Services","/services"],["Skills","/skills"],["Blog","/blog"],["FAQ","/faq"],["Connect","/app"],["Contact","/contact"]];
 export default function Header(){ const pathname=usePathname()||""; if(pathname==="/app"||pathname.startsWith("/app/")) return null; return (
 <header className="site-header"><div className="wrap flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
-  <Link href="/" className="display text-2xl font-semibold tracking-tight" aria-label="RAZY home">RAZY<span className="accent">.</span></Link>
-  <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm ml-auto">
+  <Link href="/" className="display text-2xl font-semibold tracking-tight order-1" aria-label="RAZY home">RAZY<span className="accent">.</span></Link>
+  <div className="order-2 ml-auto flex items-center gap-3 lg:order-3 lg:ml-0">
+    <Link href="/app/login" className="btn-accent-sm" aria-label="Login to RAZY Connect">Login</Link>
+    <Link href="/resume" className="btn-outline-sm hidden sm:inline-block">Resume</Link><ThemeToggle/>
+  </div>
+  <nav aria-label="Main navigation" className="order-3 flex w-full flex-wrap items-center gap-x-5 gap-y-2 text-sm lg:order-2 lg:ml-auto lg:w-auto">
     {links.map(([label,href])=><Link key={href} href={href} className="navlink">{label}</Link>)}
-    <Link href="/app/login" className="btn-outline-sm">Login</Link>
-    <Link href="/resume" className="btn-accent-sm">Resume</Link><ThemeToggle/>
   </nav></div></header>); }
