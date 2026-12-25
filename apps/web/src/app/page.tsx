@@ -3,6 +3,7 @@ import { profile } from "@/lib/data/profile"; import { featuredProjects } from "
 import { pricingNote } from "@/lib/data/services"; import { skillGroups } from "@/lib/data/skills";
 import ProjectCard from "@/components/project-card"; import PricingCards from "@/components/pricing-cards"; import SectionHeading from "@/components/section-heading";
 export default function Home(){ return <main>
+  <link rel="preload" as="image" href="/razy-hero.svg?v=3" fetchPriority="high"/>
   <section className="wrap pt-14 pb-16 grid md:grid-cols-[1fr_280px] gap-10 items-start">
     <div className="reveal"><p className="eyebrow">Ranchi, India — Remote worldwide</p>
     <h1 className="display text-5xl md:text-6xl font-semibold leading-[1.05] mt-4">Websites & apps,<br/>built properly<span className="accent">.</span></h1>
@@ -10,8 +11,8 @@ export default function Home(){ return <main>
     <div className="flex flex-wrap items-center gap-3 mt-8"><Link href="/app" className="btn-accent">Build with RAZY</Link><Link href="/projects" className="btn-outline">See projects</Link><Link href="/contact" className="link text-sm">or use the contact form</Link></div>
     <p className="muted text-sm mt-6">Websites from ₹5,999 · With admin panel ₹12,999 · Full-stack SaaS ₹25,000+</p></div>
     <figure className="reveal max-w-[320px] w-full mx-auto md:mx-0">
-    <div className="overflow-hidden rounded-t-[999px] rounded-b-[3px] border border-[var(--ink)] bg-white shadow-[8px_8px_0_0_var(--accent)]">
-    {/* eslint-disable-next-line @next/next/no-img-element */}<img src="/razy-hero.svg?v=2" alt="Blue anime-style character artwork with crown symbol representing RAZY, the brand of Rishi Singh" width={800} height={1000} className="w-full aspect-[4/5] object-cover object-top" fetchPriority="high"/></div>
+    <div className="overflow-hidden rounded-t-[999px] rounded-b-[3px] border border-[var(--ink)] bg-[linear-gradient(160deg,#123a9e,#050d33_70%)] shadow-[8px_8px_0_0_var(--accent)]">
+    {/* eslint-disable-next-line @next/next/no-img-element */}<img src="/razy-hero.svg?v=3" alt="Blue anime-style character artwork with crown symbol representing RAZY, the brand of Rishi Singh" width={640} height={800} loading="eager" decoding="async" className="hero-img w-full aspect-[4/5] object-cover object-top" fetchPriority="high"/></div>
     <figcaption className="text-sm muted mt-4 px-1 flex items-center gap-2"><span className="inline-block w-2 h-2 rounded-full bg-[var(--accent)]" aria-hidden="true"/>{profile.name} — {profile.brand}, since 2025</figcaption></figure>
   </section>
   <section className="wrap py-10"><SectionHeading index="01" eyebrow="Selected work" title="Featured projects"/>

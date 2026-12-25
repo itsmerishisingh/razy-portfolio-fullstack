@@ -28,5 +28,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-inter),system-
 .skip-link:focus{left:1rem;top:1rem}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .reveal{animation:rise .6s ease both}
-@media(prefers-reduced-motion:reduce){.reveal{animation:none}html{scroll-behavior:auto}}
+@keyframes hero-fade{from{opacity:0}to{opacity:1}}
+.hero-img{animation:hero-fade .45s ease both}
+@media(prefers-reduced-motion:reduce){.reveal,.hero-img{animation:none}html{scroll-behavior:auto}}
 img{max-width:100%;height:auto}
