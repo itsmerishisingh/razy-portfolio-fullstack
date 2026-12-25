@@ -98,8 +98,11 @@ function ThreadInner({
   if (setup) return <SetupState onRetry={() => void load()} />;
 
   return (
-    <div>
-      <div className="mb-4 flex items-center gap-3">
+    <div
+      className="flex flex-col"
+      style={{ minHeight: "calc(100dvh - 9.75rem - env(safe-area-inset-bottom))" }}
+    >
+      <div className="mb-4 flex shrink-0 items-center gap-3">
         <Link href="/app/chat" className="link shrink-0 text-sm">
           ← Chat
         </Link>
@@ -125,6 +128,7 @@ function ThreadInner({
         )}
       </div>
 
+      <div className="min-h-0 flex-1 overflow-y-auto">
       {messages === null && !loadError ? <SkeletonList rows={2} /> : null}
       {loadError ? (
         <div className="space-y-3">
@@ -171,6 +175,7 @@ function ThreadInner({
         </div>
       ) : null}
 
+      </div>
       {sendError ? (
         <div className="mt-4">
           <ErrorNotice message={sendError} />
@@ -178,8 +183,8 @@ function ThreadInner({
       ) : null}
       <form
         onSubmit={send}
-        className="sticky bottom-24 mt-5 flex items-end gap-2"
-        style={{ background: "var(--bg)", paddingTop: 8, paddingBottom: 8 }}
+        className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-10 mt-3 flex shrink-0 items-end gap-2"
+        style={{ background: "var(--bg)", borderTop: "1px solid var(--line)", paddingTop: 8, paddingBottom: 8 }}
       >
         <label className="sr-only" htmlFor="chat-draft">
           Message
