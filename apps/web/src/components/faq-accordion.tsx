@@ -1,8 +1,34 @@
-"use client"; import { useState } from "react"; import { faqs } from "@/lib/data/faq";
-export default function FaqAccordion(){
-  const [open,setOpen]=useState<number|null>(0);
-  return <div className="divide-y ruled">{faqs.map((f,i)=>(
-    <div key={f.q}><button type="button" className="w-full text-left py-4 flex justify-between gap-4 font-medium" aria-expanded={open===i} onClick={()=>setOpen(open===i?null:i)}>
-      <span>{f.q}</span><span aria-hidden="true" className="accent">{open===i?"−":"+"}</span></button>
-      {open===i?<p className="muted pb-5 leading-7">{f.a}</p>:null}</div>))}</div>;
+"use client";
+import { useState } from "react";
+import { faqs } from "@/lib/data/faq";
+
+/**
+ * AEO: question is a heading and every answer stays in the DOM
+ * (collapsed with CSS, not removed) so search and AI crawlers
+ * can read the full answer text without interaction.
+ */
+export default function FaqAccordion({ limit, items }: { limit?: number; items?: Array<{ q: string; a: string }> }) {
+  const [open, setOpen] = useState<number | null>(0);
+  const source = items ?? faqs;
+  const list = limit ? source.slice(0, limit) : source;
+  return (
+    <div className="divide-y ruled">
+      {list.map((f, i) => (
+        <div key={f.q}>
+          <h3>
+            <button
+              type="button"
+              className="w-full text-left py-4 flex justify-between gap-4 font-medium"
+              aria-expanded={open === i}
+              onClick={() => setOpen(open === i ? null : i)}
+            >
+              <span>{f.q}</span>
+              <span aria-hidden="true" className="accent">{open === i ? "−" : "+"}</span>
+            </button>
+          </h3>
+          <p className={`muted pb-5 leading-7 ${open === i ? "" : "hidden"}`}>{f.a}</p>
+        </div>
+      ))}
+    </div>
+  );
 }

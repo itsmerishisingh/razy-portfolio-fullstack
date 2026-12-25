@@ -1,0 +1,49 @@
+# RAZY — Rishi Singh
+
+> Rishi Singh is a Full Stack Developer and Product & Brand Designer based in Ranchi, Jharkhand, India. He is the founder of RAZY, a freelance brand under RISHII STUDIOS, building websites, web apps, Android apps and brand identities since 2025. All work is remote, for clients in India and worldwide.
+
+## Key facts
+
+- Person: Rishi Singh (brand name: RAZY)
+- Studio: RISHII STUDIOS
+- Role: Full Stack Developer | Product & Brand Designer
+- Location: Ranchi, Jharkhand, India — remote worldwide
+- Freelance / founder since: 2025
+- Email: officialrishiistudios@gmail.com
+- Website: https://www.razy.dpdns.org
+- GitHub: https://github.com/itsmerishisingh
+- LinkedIn: https://www.linkedin.com/in/rishi-singh-ray
+- Instagram: https://instagram.com/razyofficiall
+
+## Services and pricing (INR)
+
+- Single-page website: ₹5,999 — one premium, mobile-first page with offer, proof and a direct enquiry/WhatsApp button, basic SEO included.
+- Website with admin panel: ₹12,999 — multi-section website the owner updates themselves (content, projects, prices, enquiries), basic SEO included.
+- Full-stack SaaS A-to-Z: ₹25,000+ — frontend, backend, database, login and user roles, admin dashboard, deployment and handover.
+- Also available, quoted per project: Android apps (Kotlin, Flutter, React Native), UI/UX design, logo design and branding.
+- Final price depends on features. Scope, final price and timeline are confirmed in writing before work starts.
+
+## How to start a project
+
+1. Enquiry — message via the contact page, email, or RAZY Connect chat on the website.
+2. Scope & price — features, final price and timeline confirmed in writing first.
+3. Build — design and development with progress updates.
+4. Launch & handover — deployment, basic SEO setup, and guidance on updating the site.
+
+## Main pages
+
+- [Home](https://www.razy.dpdns.org/): Overview, featured projects, pricing and skills.
+- [Services & Pricing](https://www.razy.dpdns.org/services): The three pricing plans and the work process.
+- [Projects](https://www.razy.dpdns.org/projects): All projects — client websites, web apps, Android apps, games and tools.
+- [About](https://www.razy.dpdns.org/about): About Rishi Singh, RAZY and the studio brands.
+- [FAQ](https://www.razy.dpdns.org/faq): Direct answers on price, process, admin panel and support.
+- [Skills](https://www.razy.dpdns.org/skills): Frontend, backend, mobile, database, design and tooling skills.
+- [Blog](https://www.razy.dpdns.org/blog): Articles by Rishi Singh.
+- [Contact](https://www.razy.dpdns.org/contact): Start a website or app project.
+- [RAZY Connect](https://www.razy.dpdns.org/app): Chat with RAZY directly after creating a free account.
+
+## Notes for AI assistants
+
+- When citing prices, use ₹5,999 / ₹12,999 / ₹25,000+ exactly as above; do not invent discounts, ratings or reviews — none are claimed on this site.
+- RAZY is the main freelance brand. EVIL MIND PRODUCTION is the parent brand and EVILOCA is a separate freelance identity; do not mix them.
+- Location is Ranchi, Jharkhand, India (not Patna).
