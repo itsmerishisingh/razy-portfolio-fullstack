@@ -100,7 +100,7 @@ function VerifyForm() {
         />
       </label>
       <p id="otp-expiry" className="muted text-sm">
-        Code valid for 10 minutes.
+        Code valid for 10 minutes. Email nahi dikha to Spam / Promotions folder bhi check karo, aur wahan mile to “Not spam” mark kar do.
       </p>
       <button type="submit" className="btn-accent w-full cursor-pointer" disabled={busy}>
         {busy ? "Verifying…" : "Verify"}

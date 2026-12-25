@@ -98,7 +98,7 @@ export function otpEmail(purpose: "verify" | "reset", input: { name: string; cod
   const first = input.name.trim().split(/\s+/)[0] || "there";
   if (purpose === "verify") {
     return {
-      subject: `${input.code} is your RAZY Connect verification code`,
+      subject: `Your RAZY Connect verification code: ${input.code}`,
       html: layout(
         "Verify your email",
         `Hi ${escapeHtml(first)}, welcome to RAZY Connect. Enter this 6-digit code to verify your email address and activate your account.`,
@@ -115,7 +115,7 @@ export function otpEmail(purpose: "verify" | "reset", input: { name: string; cod
     };
   }
   return {
-    subject: `${input.code} is your RAZY Connect password reset code`,
+    subject: `Your RAZY Connect password reset code: ${input.code}`,
     html: layout(
       "Reset your password",
       `Hi ${escapeHtml(first)}, we received a request to reset your RAZY Connect password. Enter this 6-digit code to choose a new password.`,
@@ -145,5 +145,16 @@ export async function sendOtpEmail(
     auth: { user: config.user, pass: config.pass },
   });
   const content = otpEmail(purpose, input);
-  await transporter.sendMail({ from: config.from, to, subject: content.subject, html: content.html, text: content.text });
+  await transporter.sendMail({
+    from: config.from,
+    replyTo: config.user,
+    to,
+    subject: content.subject,
+    html: content.html,
+    text: content.text,
+    headers: {
+      "Auto-Submitted": "auto-generated",
+      "X-Auto-Response-Suppress": "All",
+    },
+  });
 }
