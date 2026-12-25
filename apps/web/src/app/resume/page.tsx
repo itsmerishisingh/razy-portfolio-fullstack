@@ -1,6 +1,7 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next"; import { profile } from "@/lib/data/profile";
 import { skillGroups } from "@/lib/data/skills"; import { featuredProjects } from "@/lib/data/projects";
-export const metadata:Metadata={title:"Resume"};
+export const metadata:Metadata=pageMetadata({title:"Resume — Rishi Singh",description:"Resume of Rishi Singh, Full Stack Developer and Product & Brand Designer from Ranchi, Jharkhand — skills, projects and experience, PDF download.",path:"/resume"});
 export default function Resume(){ return <main className="wrap py-12 max-w-3xl"><p className="eyebrow">Resume</p>
 <h1 className="display text-4xl md:text-5xl font-semibold mt-2">{profile.name}</h1>
 <p className="muted mt-3">{profile.role} · {profile.location} · {profile.availability}</p>

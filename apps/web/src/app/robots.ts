@@ -1,5 +1,27 @@
 import type { MetadataRoute } from "next";
-export default function robots():MetadataRoute.Robots{
-  const base=process.env.NEXT_PUBLIC_SITE_URL||"https://www.razy.dpdns.org";
-  return { rules:{userAgent:"*",allow:"/",disallow:["/admin","/login","/api/"]}, sitemap:`${base}/sitemap.xml` };
+import { siteUrl } from "@/lib/seo";
+
+export default function robots(): MetadataRoute.Robots {
+  return {
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      disallow: [
+        "/admin",
+        "/login",
+        "/api/",
+        "/app/login",
+        "/app/create",
+        "/app/verify",
+        "/app/forgot",
+        "/app/onboarding",
+        "/app/chat",
+        "/app/profile",
+        "/app/saved",
+        "/app/following",
+        "/app/search",
+      ],
+    },
+    sitemap: `${siteUrl}/sitemap.xml`,
+  };
 }

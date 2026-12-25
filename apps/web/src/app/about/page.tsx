@@ -1,6 +1,7 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next"; import Image from "next/image";
 import { profile } from "@/lib/data/profile"; import SectionHeading from "@/components/section-heading";
-export const metadata:Metadata={title:"About"};
+export const metadata:Metadata=pageMetadata({title:"About Rishi Singh — Website Developer in Ranchi",description:"About Rishi Singh, founder of RAZY (RISHII STUDIOS) in Ranchi, Jharkhand — Full Stack Developer and Product & Brand Designer building websites and apps since 2025, remote worldwide.",path:"/about"});
 export default function About(){ return <main className="wrap py-12">
   <p className="eyebrow">About</p><h1 className="display text-4xl md:text-5xl font-semibold mt-2">{profile.name}</h1>
   <div className="grid md:grid-cols-[240px_1fr] gap-10 mt-10 items-start">

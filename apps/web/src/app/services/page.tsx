@@ -1,6 +1,7 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next"; import Link from "next/link";
 import { pricingNote } from "@/lib/data/services"; import SectionHeading from "@/components/section-heading"; import PricingCards from "@/components/pricing-cards";
-export const metadata:Metadata={title:"Services & Pricing"};
+export const metadata:Metadata=pageMetadata({title:"Services & Pricing — Websites from ₹5,999",description:"Website development services by RAZY, Ranchi: single-page website ₹5,999, website with admin panel ₹12,999, full-stack SaaS ₹25,000+. Scope confirmed first, remote worldwide.",path:"/services"});
 export default function Services(){ return <main className="wrap py-12"><p className="eyebrow">Services</p>
 <h1 className="display text-4xl md:text-5xl font-semibold mt-2">Services & pricing</h1>
 <p className="muted mt-4 max-w-2xl leading-7">{pricingNote} Also available: Android apps, UI/UX design, logo design and branding — ask for a quote.</p>

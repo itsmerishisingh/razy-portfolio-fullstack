@@ -1,5 +1,6 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next"; import { profile } from "@/lib/data/profile";
-export const metadata:Metadata={title:"Experience"};
+export const metadata:Metadata=pageMetadata({title:"Experience",description:"Experience of Rishi Singh — founder and Full Stack Developer at RAZY (RISHII STUDIOS), Ranchi, building websites and apps for clients since 2025.",path:"/experience"});
 export default function Experience(){ return <main className="wrap py-12 max-w-3xl"><p className="eyebrow">Experience</p>
 <h1 className="display text-4xl md:text-5xl font-semibold mt-2">Experience</h1>
 <div className="mt-10">{profile.experience.map(e=><article key={e.title} className="ruled-b py-6">

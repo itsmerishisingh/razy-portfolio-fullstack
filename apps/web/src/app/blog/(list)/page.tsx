@@ -1,6 +1,7 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next"; import Link from "next/link";
 import { listBlog } from "@/server/repositories/blog"; import { EmptyState } from "@/components/states";
-export const metadata:Metadata={title:"Blog"}; export const dynamic="force-dynamic";
+export const metadata:Metadata=pageMetadata({title:"Blog",description:"Articles by Rishi Singh (RAZY) on website development, design and building products from Ranchi, India.",path:"/blog"}); export const dynamic="force-dynamic";
 export default async function Blog(){ const {items}=await listBlog();
 return <main className="wrap py-12 max-w-3xl"><p className="eyebrow">Blog</p>
 <h1 className="display text-4xl md:text-5xl font-semibold mt-2">Notes & articles</h1>

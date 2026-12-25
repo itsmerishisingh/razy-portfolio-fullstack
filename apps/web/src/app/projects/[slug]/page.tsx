@@ -1,9 +1,10 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next"; import Link from "next/link"; import { notFound } from "next/navigation";
 import { projects, getProject } from "@/lib/data/projects"; import ProjectCard from "@/components/project-card";
 export function generateStaticParams(){ return projects.map(p=>({slug:p.slug})); }
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
   const {slug}=await params; const p=getProject(slug);
-  return p?{title:p.title,description:p.description}:{title:"Project not found"};
+  return p?pageMetadata({title:p.title,description:p.description,path:`/projects/${p.slug}`}):{title:"Project not found",robots:{index:false,follow:false}};
 }
 export default async function ProjectDetail({params}:{params:Promise<{slug:string}>}){
   const {slug}=await params; const p=getProject(slug); if(!p) notFound();

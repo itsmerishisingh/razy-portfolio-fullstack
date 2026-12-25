@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: { default: "RAZY Connect", template: "%s | RAZY Connect" },
   description:
     "RAZY Connect — find developers and clients, follow, save and chat directly with RAZY by Rishi Singh.",
+  robots: { index: false, follow: false },
 };
 
 /**

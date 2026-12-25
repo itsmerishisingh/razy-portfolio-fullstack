@@ -1,5 +1,6 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next"; import { profile } from "@/lib/data/profile";
-export const metadata:Metadata={title:"Achievements"};
+export const metadata:Metadata=pageMetadata({title:"Achievements",description:"Milestones of Rishi Singh (RAZY) — live production websites, daily GitHub projects with releases, and 17+ projects built across web, apps and games.",path:"/achievements"});
 export default function Achievements(){ return <main className="wrap py-12 max-w-3xl"><p className="eyebrow">Achievements</p>
 <h1 className="display text-4xl md:text-5xl font-semibold mt-2">Milestones, honestly</h1>
 <p className="muted mt-4 leading-7">No awards or certifications are recorded yet, so none are claimed here. What exists is shipped work:</p>

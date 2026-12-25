@@ -1,9 +1,10 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next"; import Link from "next/link"; import { notFound } from "next/navigation";
 import { findBlog } from "@/server/repositories/blog";
 export const dynamic="force-dynamic";
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
   const {slug}=await params; const {item}=await findBlog(slug);
-  return item?{title:item.title,description:item.excerpt}:{title:"Article not found"};
+  return item?pageMetadata({title:item.title,description:item.excerpt,path:`/blog/${item.slug}`,type:"article"}):{title:"Article not found",robots:{index:false,follow:false}};
 }
 export default async function BlogPost({params}:{params:Promise<{slug:string}>}){
   const {slug}=await params; const {item}=await findBlog(slug); if(!item) notFound();

@@ -3,22 +3,73 @@ import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
+import { siteUrl, siteName, ogImage } from "@/lib/seo";
 const fraunces = Fraunces({ subsets:["latin"], variable:"--font-fraunces", display:"swap" });
 const inter = Inter({ subsets:["latin"], variable:"--font-inter", display:"swap" });
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.razy.dpdns.org";
+const description = "Rishi Singh (RAZY) — website developer in Ranchi, Jharkhand. Full Stack Developer & Product/Brand Designer building websites, web apps and Android apps. Websites from ₹5,999, remote worldwide.";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default:"RAZY — Rishi Singh | Full Stack Developer & Designer", template:"%s | RAZY — Rishi Singh" },
-  description:"Rishi Singh (RAZY), Full Stack Developer and Product & Brand Designer from Ranchi, India. Websites from ₹5,999, admin-panel websites ₹12,999, full-stack SaaS ₹25,000+. Remote worldwide.",
+  title: { default:"RAZY — Rishi Singh | Website Developer in Ranchi, Full Stack Developer & Designer", template:"%s | RAZY — Rishi Singh" },
+  description,
+  keywords: ["website developer Ranchi","web developer Ranchi","Rishi Singh","RAZY","full stack developer India","website design Ranchi","freelance web developer Jharkhand"],
+  authors: [{ name: "Rishi Singh", url: siteUrl }],
+  creator: "Rishi Singh",
   alternates:{ canonical:"/" },
-  openGraph:{ title:"RAZY — Rishi Singh", description:"Full Stack Developer | Product & Brand Designer. Websites, apps and branding, remote worldwide.", type:"website", url:siteUrl, images:[{url:"/icon-512.png",width:512,height:512,alt:"RAZY logo"}] },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  openGraph:{ title:"RAZY — Rishi Singh | Website Developer in Ranchi", description, type:"website", url:siteUrl, siteName, locale:"en_IN", images:[ogImage] },
+  twitter:{ card:"summary_large_image", title:"RAZY — Rishi Singh | Website Developer in Ranchi", description, images:[ogImage.url] },
   icons:{ icon:[{url:"/favicon-32.png",sizes:"32x32",type:"image/png"},{url:"/icon-192.png",sizes:"192x192",type:"image/png"}], apple:"/apple-touch-icon.png" },
   manifest:"/manifest.webmanifest",
+};
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${siteUrl}/#person`,
+      name: "Rishi Singh",
+      url: siteUrl,
+      email: "officialrishiistudios@gmail.com",
+      jobTitle: "Full Stack Developer | Product & Brand Designer",
+      worksFor: { "@id": `${siteUrl}/#business` },
+      address: { "@type": "PostalAddress", addressLocality: "Ranchi", addressRegion: "Jharkhand", addressCountry: "IN" },
+      sameAs: [
+        "https://github.com/itsmerishisingh",
+        "https://www.linkedin.com/in/rishi-singh-ray",
+        "https://instagram.com/razyofficiall",
+      ],
+    },
+    {
+      "@type": "ProfessionalService",
+      "@id": `${siteUrl}/#business`,
+      name: "RAZY (RISHII STUDIOS)",
+      url: siteUrl,
+      email: "officialrishiistudios@gmail.com",
+      founder: { "@id": `${siteUrl}/#person` },
+      priceRange: "₹5,999+",
+      address: { "@type": "PostalAddress", addressLocality: "Ranchi", addressRegion: "Jharkhand", addressCountry: "IN" },
+      areaServed: ["Ranchi", "Jharkhand", "India", "Worldwide (remote)"],
+      makesOffer: [
+        { "@type": "Offer", name: "Single-page website", price: "5999", priceCurrency: "INR" },
+        { "@type": "Offer", name: "Website with admin panel", price: "12999", priceCurrency: "INR" },
+        { "@type": "Offer", name: "Full-stack SaaS A-to-Z", priceSpecification: { "@type": "PriceSpecification", minPrice: "25000", priceCurrency: "INR" } },
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      name: siteName,
+      url: siteUrl,
+      inLanguage: "en-IN",
+      publisher: { "@id": `${siteUrl}/#person` },
+    },
+  ],
 };
 const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}})();`;
 export default function RootLayout({children}:{children:React.ReactNode}){
   return <html lang="en" suppressHydrationWarning className={`${fraunces.variable} ${inter.variable}`}>
   <body><script dangerouslySetInnerHTML={{__html:themeScript}}/>
+  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}}/>
   <a href="#main" className="skip-link">Skip to content</a><Header/>
   <div id="main">{children}</div><Footer/></body></html>;
 }
