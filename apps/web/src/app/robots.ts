@@ -23,6 +23,26 @@ const privatePaths = [
   "/app/search",
 ];
 
+/**
+ * Every major search engine, explicitly allowed on public pages.
+ * DuckDuckGo, Ecosia and Brave largely use Bing's index, so Bing +
+ * IndexNow covers them; Yandex and Baidu crawl on their own.
+ */
+const searchCrawlers = [
+  "Googlebot",
+  "Bingbot", // Bing + DuckDuckGo + Ecosia + Brave (shared index)
+  "DuckDuckBot",
+  "YandexBot",
+  "Baiduspider",
+  "Applebot", // Siri / Spotlight
+  "Slurp", // Yahoo
+  "MojeekBot",
+  "PetalBot", // Huawei Petal Search
+  "Sogou web spider",
+  "SeznamBot",
+  "Qwantify",
+];
+
 const aiCrawlers = [
   "GPTBot", // OpenAI training/index
   "OAI-SearchBot", // ChatGPT search
@@ -45,6 +65,7 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       { userAgent: "*", allow: "/", disallow: privatePaths },
+      ...searchCrawlers.map((userAgent) => ({ userAgent, allow: "/", disallow: privatePaths })),
       ...aiCrawlers.map((userAgent) => ({ userAgent, allow: "/", disallow: privatePaths })),
     ],
     sitemap: `${siteUrl}/sitemap.xml`,

@@ -149,6 +149,8 @@ export default function PricingCards() {
               href="/app"
               className={popular ? "btn-accent mt-6 text-center" : "btn-outline mt-6 text-center"}
               aria-label={`Start with ${s.name} plan in RAZY Connect`}
+              data-analytics="pricing_plan_click"
+              data-plan={s.slug}
             >
               Start with this plan
             </Link>

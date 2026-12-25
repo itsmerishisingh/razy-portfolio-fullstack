@@ -1,4 +1,4 @@
-"use client"; import { useState } from "react";
+"use client"; import { useState } from "react"; import { trackEvent } from "@/lib/analytics";
 export default function ContactForm(){
   const [state,setState]=useState<{kind:"idle"|"sending"|"ok"|"error";msg?:string}>({kind:"idle"});
   async function onSubmit(e:React.FormEvent<HTMLFormElement>){
@@ -7,7 +7,7 @@ export default function ContactForm(){
     const body=Object.fromEntries(["name","email","subject","message","website"].map(k=>[k,String(fd.get(k)||"")]));
     try{ const res=await fetch("/api/v1/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
       const json=await res.json();
-      if(json.ok) setState({kind:"ok",msg:"Message received. I will reply by email."});
+      if(json.ok){ trackEvent("contact_form_submit"); setState({kind:"ok",msg:"Message received. I will reply by email."}); }
       else setState({kind:"error",msg:json.error||"Could not send. Please email officialrishiistudios@gmail.com."});
     }catch{ setState({kind:"error",msg:"Network error. Please email officialrishiistudios@gmail.com."}); }
   }

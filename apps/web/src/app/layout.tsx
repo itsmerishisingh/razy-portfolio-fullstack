@@ -3,6 +3,7 @@ import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
+import Analytics from "@/components/analytics";
 import { siteUrl, siteName, ogImage } from "@/lib/seo";
 const fraunces = Fraunces({ subsets:["latin"], variable:"--font-fraunces", display:"swap" });
 const inter = Inter({ subsets:["latin"], variable:"--font-inter", display:"swap" });
@@ -20,6 +21,16 @@ export const metadata: Metadata = {
   twitter:{ card:"summary_large_image", title:"RAZY — Rishi Singh | Website Developer in Ranchi", description, images:[ogImage.url] },
   icons:{ icon:[{url:"/favicon-32.png",sizes:"32x32",type:"image/png"},{url:"/icon-192.png",sizes:"192x192",type:"image/png"}], apple:"/apple-touch-icon.png" },
   manifest:"/manifest.webmanifest",
+  // Search-engine ownership verification, ready for every engine.
+  // Set the codes in Vercel env (see .env.example); empty = tag omitted.
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION || undefined,
+    yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION || undefined,
+    other: {
+      ...(process.env.NEXT_PUBLIC_BING_VERIFICATION ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION } : {}),
+      ...(process.env.NEXT_PUBLIC_BAIDU_VERIFICATION ? { "baidu-site-verification": process.env.NEXT_PUBLIC_BAIDU_VERIFICATION } : {}),
+    },
+  },
 };
 const jsonLd = {
   "@context": "https://schema.org",
@@ -82,5 +93,5 @@ export default function RootLayout({children}:{children:React.ReactNode}){
   <body><script dangerouslySetInnerHTML={{__html:themeScript}}/>
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}}/>
   <a href="#main" className="skip-link">Skip to content</a><Header/>
-  <div id="main">{children}</div><Footer/></body></html>;
+  <div id="main">{children}</div><Footer/><Analytics/></body></html>;
 }
