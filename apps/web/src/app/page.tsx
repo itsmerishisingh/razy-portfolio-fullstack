@@ -11,7 +11,7 @@ export default function Home(){ return <main>
     <p className="muted text-sm mt-6">Websites from ₹5,999 · With admin panel ₹12,999 · Full-stack SaaS ₹25,000+</p></div>
     <figure className="reveal max-w-[320px] w-full mx-auto md:mx-0">
     <div className="overflow-hidden rounded-t-[999px] rounded-b-[3px] border border-[var(--ink)] bg-white shadow-[8px_8px_0_0_var(--accent)]">
-    {/* eslint-disable-next-line @next/next/no-img-element */}<img src="/razy-hero.svg" alt="Blue anime-style character artwork representing RAZY, the brand of Rishi Singh" width={800} height={1000} className="w-full aspect-[4/5] object-cover object-top" fetchPriority="high"/></div>
+    {/* eslint-disable-next-line @next/next/no-img-element */}<img src="/razy-hero.svg?v=2" alt="Blue anime-style character artwork with crown symbol representing RAZY, the brand of Rishi Singh" width={800} height={1000} className="w-full aspect-[4/5] object-cover object-top" fetchPriority="high"/></div>
     <figcaption className="text-sm muted mt-4 px-1 flex items-center gap-2"><span className="inline-block w-2 h-2 rounded-full bg-[var(--accent)]" aria-hidden="true"/>{profile.name} — {profile.brand}, since 2025</figcaption></figure>
   </section>
   <section className="wrap py-10"><SectionHeading index="01" eyebrow="Selected work" title="Featured projects"/>
