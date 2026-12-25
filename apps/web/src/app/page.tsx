@@ -1,7 +1,7 @@
 import Link from "next/link"; import Image from "next/image";
 import { profile } from "@/lib/data/profile"; import { featuredProjects } from "@/lib/data/projects";
-import { services, pricingNote } from "@/lib/data/services"; import { skillGroups } from "@/lib/data/skills";
-import ProjectCard from "@/components/project-card"; import SectionHeading from "@/components/section-heading";
+import { pricingNote } from "@/lib/data/services"; import { skillGroups } from "@/lib/data/skills";
+import ProjectCard from "@/components/project-card"; import PricingCards from "@/components/pricing-cards"; import SectionHeading from "@/components/section-heading";
 export default function Home(){ return <main>
   <section className="wrap pt-14 pb-16 grid md:grid-cols-[1fr_280px] gap-10 items-start">
     <div className="reveal"><p className="eyebrow">Ranchi, India — Remote worldwide</p>
@@ -16,10 +16,7 @@ export default function Home(){ return <main>
     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">{featuredProjects.map((p,i)=><ProjectCard key={p.slug} project={p} index={i}/>)}</div>
     <p className="mt-6"><Link className="link" href="/projects">All projects →</Link></p></section>
   <section className="wrap py-10"><SectionHeading index="02" eyebrow="Services & pricing" title="Clear prices, scope first">{pricingNote}</SectionHeading>
-    <div className="grid md:grid-cols-3 gap-4">{services.map(s=><article key={s.slug} className="card p-6 reveal">
-      <p className="eyebrow">{s.name}</p><p className="display text-4xl font-semibold mt-2">{s.priceLabel}</p>
-      <p className="muted text-sm leading-6 mt-3">{s.note}</p>
-      <ul className="mt-4 space-y-2 text-sm">{s.includes.map(x=><li key={x}>— {x}</li>)}</ul></article>)}</div></section>
+    <PricingCards/></section>
   <section className="wrap py-10"><SectionHeading index="03" eyebrow="Skills" title="What I work with"/>
     <div className="space-y-5">{skillGroups.map(g=><div key={g.name} className="grid md:grid-cols-[180px_1fr] gap-3 ruled-b pb-5">
       <h3 className="font-semibold">{g.name}</h3><div className="flex flex-wrap gap-2">{g.skills.map(s=><span key={s} className="chip">{s}</span>)}</div></div>)}</div></section>
