@@ -22,12 +22,13 @@ export const metadata: Metadata = {
   icons:{ icon:[{url:"/favicon-32.png",sizes:"32x32",type:"image/png"},{url:"/icon-192.png",sizes:"192x192",type:"image/png"}], apple:"/apple-touch-icon.png" },
   manifest:"/manifest.webmanifest",
   // Search-engine ownership verification, ready for every engine.
-  // Set the codes in Vercel env (see .env.example); empty = tag omitted.
+  // Google + Bing codes are baked in as defaults (public meta values);
+  // Vercel env can still override them (see .env.example).
   verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION || undefined,
+    google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION || "QVP5tTIeJSz-9AyJkvOYRP5gJEB9eEKJcPStlvOoMb0",
     yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION || undefined,
     other: {
-      ...(process.env.NEXT_PUBLIC_BING_VERIFICATION ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION } : {}),
+      "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION || "23243C29ED8111B8C78CC1CA2E7F25CC",
       ...(process.env.NEXT_PUBLIC_BAIDU_VERIFICATION ? { "baidu-site-verification": process.env.NEXT_PUBLIC_BAIDU_VERIFICATION } : {}),
     },
   },
