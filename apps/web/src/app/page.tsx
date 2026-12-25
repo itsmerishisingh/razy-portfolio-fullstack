@@ -1,4 +1,4 @@
-import Link from "next/link"; import Image from "next/image";
+import Link from "next/link";
 import { profile } from "@/lib/data/profile"; import { featuredProjects } from "@/lib/data/projects";
 import { pricingNote } from "@/lib/data/services"; import { skillGroups } from "@/lib/data/skills";
 import ProjectCard from "@/components/project-card"; import PricingCards from "@/components/pricing-cards"; import SectionHeading from "@/components/section-heading";
@@ -9,8 +9,10 @@ export default function Home(){ return <main>
     <p className="muted text-lg leading-8 mt-6 max-w-xl">I am {profile.name}, founder of <strong>RAZY</strong> ({profile.studio}) — {profile.role}. {profile.summary}</p>
     <div className="flex flex-wrap items-center gap-3 mt-8"><Link href="/app" className="btn-accent">Build with RAZY</Link><Link href="/projects" className="btn-outline">See projects</Link><Link href="/contact" className="link text-sm">or use the contact form</Link></div>
     <p className="muted text-sm mt-6">Websites from ₹5,999 · With admin panel ₹12,999 · Full-stack SaaS ₹25,000+</p></div>
-    <figure className="card p-3 reveal"><Image src="/rishi.jpg" alt="Portrait of Rishi Singh" width={150} height={150} className="w-full" priority/>
-    <figcaption className="text-sm muted mt-3 px-1 pb-1">{profile.name} — {profile.brand}, since 2025</figcaption></figure>
+    <figure className="reveal max-w-[320px] w-full mx-auto md:mx-0">
+    <div className="overflow-hidden rounded-t-[999px] rounded-b-[3px] border border-[var(--ink)] bg-white shadow-[8px_8px_0_0_var(--accent)]">
+    {/* eslint-disable-next-line @next/next/no-img-element */}<img src="/razy-hero.svg" alt="Blue anime-style character artwork representing RAZY, the brand of Rishi Singh" width={800} height={1000} className="w-full aspect-[4/5] object-cover object-top" fetchPriority="high"/></div>
+    <figcaption className="text-sm muted mt-4 px-1 flex items-center gap-2"><span className="inline-block w-2 h-2 rounded-full bg-[var(--accent)]" aria-hidden="true"/>{profile.name} — {profile.brand}, since 2025</figcaption></figure>
   </section>
   <section className="wrap py-10"><SectionHeading index="01" eyebrow="Selected work" title="Featured projects"/>
     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">{featuredProjects.map((p,i)=><ProjectCard key={p.slug} project={p} index={i}/>)}</div>
