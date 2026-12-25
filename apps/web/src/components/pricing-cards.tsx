@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { services } from "@/lib/data/services";
+import { services as bundledServices } from "@/lib/data/services";
 
 /** Rolling-digit price: each digit rolls up into place when scrolled into view. */
 function RollingPrice({ value, plus }: { value: number; plus?: boolean }) {
@@ -62,6 +62,19 @@ function RollingPrice({ value, plus }: { value: number; plus?: boolean }) {
 export default function PricingCards() {
   const ref = useRef<HTMLDivElement | null>(null);
   const [shown, setShown] = useState(false);
+  const [services, setServices] = useState(bundledServices);
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      try {
+        const j = await (await fetch("/api/v1/services", { cache: "no-store" })).json();
+        if (alive && j.ok && Array.isArray(j.data.items) && j.data.items.length) setServices(j.data.items);
+      } catch { /* bundled fallback stays */ }
+    };
+    load();
+    const id = setInterval(() => { if (!document.hidden) load(); }, 10000);
+    return () => { alive = false; clearInterval(id); };
+  }, []);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
