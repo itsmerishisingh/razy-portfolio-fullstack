@@ -4,6 +4,7 @@ import "./globals.css";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 import Analytics from "@/components/analytics";
+import ScrollReveal from "@/components/scroll-reveal";
 import { siteUrl, siteName, ogImage } from "@/lib/seo";
 const fraunces = Fraunces({ subsets:["latin"], variable:"--font-fraunces", display:"swap" });
 const inter = Inter({ subsets:["latin"], variable:"--font-inter", display:"swap" });
@@ -94,5 +95,5 @@ export default function RootLayout({children}:{children:React.ReactNode}){
   <body><script dangerouslySetInnerHTML={{__html:themeScript}}/>
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}}/>
   <a href="#main" className="skip-link">Skip to content</a><Header/>
-  <div id="main">{children}</div><Footer/><Analytics/></body></html>;
+  <div id="main">{children}</div><Footer/><Analytics/><ScrollReveal/></body></html>;
 }

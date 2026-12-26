@@ -18,15 +18,17 @@ export default function FaqAccordion({ limit, items }: { limit?: number; items?:
           <h3>
             <button
               type="button"
-              className="w-full text-left py-4 flex justify-between gap-4 font-medium"
+              className="faq-q w-full text-left py-4 flex justify-between gap-4 font-medium"
               aria-expanded={open === i}
               onClick={() => setOpen(open === i ? null : i)}
             >
               <span>{f.q}</span>
-              <span aria-hidden="true" className="accent">{open === i ? "−" : "+"}</span>
+              <span aria-hidden="true" className={`faq-icon accent${open === i ? " open" : ""}`}>+</span>
             </button>
           </h3>
-          <p className={`muted pb-5 leading-7 ${open === i ? "" : "hidden"}`}>{f.a}</p>
+          <div className={`faq-answer${open === i ? " open" : ""}`} aria-hidden={open !== i}>
+            <div><p className="muted pb-5 leading-7">{f.a}</p></div>
+          </div>
         </div>
       ))}
     </div>

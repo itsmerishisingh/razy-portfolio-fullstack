@@ -87,7 +87,11 @@ export default function PricingCards() {
       { threshold: 0.2 },
     );
     io.observe(el);
-    return () => io.disconnect();
+    const fallback = window.setTimeout(() => setShown(true), 1600);
+    return () => {
+      io.disconnect();
+      window.clearTimeout(fallback);
+    };
   }, []);
 
   return (
@@ -100,22 +104,19 @@ export default function PricingCards() {
         return (
           <article
             key={s.slug}
-            className="card relative flex flex-col p-6"
-            style={{
-              borderColor: popular ? "var(--accent)" : undefined,
-              borderWidth: popular ? 2 : undefined,
-              opacity: shown ? 1 : 0,
-              transform: shown
-                ? popular
-                  ? "translateY(-8px) scale(1.02)"
-                  : "translateY(0) scale(0.99)"
-                : "translateY(28px) scale(0.96)",
-              transition: `opacity 0.6s ease ${i * 0.12}s, transform 0.7s cubic-bezier(0.34,1.45,0.64,1) ${i * 0.12}s`,
-            }}
+            data-shown={shown}
+            className={`card pricing-card relative flex flex-col p-6${popular ? " popular" : ""}`}
+            style={
+              {
+                borderColor: popular ? "var(--accent)" : undefined,
+                borderWidth: popular ? 2 : undefined,
+                "--pd": `${i * 0.13}s`,
+              } as React.CSSProperties
+            }
           >
             {popular ? (
               <span
-                className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 text-[0.65rem] font-bold tracking-widest uppercase"
+                className="popular-badge absolute -top-3 left-1/2 px-3 py-1 text-[0.65rem] font-bold tracking-widest uppercase"
                 style={{ background: "var(--accent)", color: "#FFF7ED", borderRadius: 999 }}
               >
                 Popular
