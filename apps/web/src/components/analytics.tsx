@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import Script from "next/script";
 import { trackEvent } from "@/lib/analytics";
 
-const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-Z9SZ9MN1XD";
 
 /**
  * Analytics for every search/analytics platform, privacy-first:
