@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { services as bundledServices } from "@/lib/data/services";
 
 /** Rolling-digit price: each digit rolls up into place when scrolled into view. */
@@ -95,6 +94,9 @@ export default function PricingCards() {
     <div ref={ref} className="grid items-stretch gap-4 md:grid-cols-3">
       {services.map((s, i) => {
         const popular = s.slug === "website-admin";
+        const priceLabel =
+          s.priceLabel ||
+          `₹${s.price.toLocaleString("en-IN")}${s.slug === "full-stack-saas" ? "+" : ""}`;
         return (
           <article
             key={s.slug}
@@ -145,15 +147,19 @@ export default function PricingCards() {
                 </li>
               ))}
             </ul>
-            <Link
-              href="/app"
+            <a
+              href={`https://wa.me/919576670977?text=${encodeURIComponent(
+                `Hi RAZY, mujhe ${s.name} plan (${priceLabel}) chahiye`,
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
               className={popular ? "btn-accent mt-6 text-center" : "btn-outline mt-6 text-center"}
-              aria-label={`Start with ${s.name} plan in RAZY Connect`}
+              aria-label={`Start with ${s.name} plan on WhatsApp`}
               data-analytics="pricing_plan_click"
               data-plan={s.slug}
             >
               Start with this plan
-            </Link>
+            </a>
           </article>
         );
       })}
