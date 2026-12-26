@@ -2,7 +2,7 @@
 export default function LoginForm(){
   const [msg,setMsg]=useState("");
   if(!supabasePublicReady) return <div className="card p-6"><p className="display text-xl font-semibold">Login is not configured yet</p>
-    <p className="muted text-sm mt-2">Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (plus SUPABASE_SERVICE_ROLE_KEY and ADMIN_EMAILS on the server) to enable admin login. The public site works without them.</p></div>;
+    <p className="muted text-sm mt-2">Admin login is not available right now. The public site works without it.</p></div>;
   async function onSubmit(e:React.FormEvent<HTMLFormElement>){ e.preventDefault();
     const fd=new FormData(e.currentTarget); const sb=supabaseBrowser(); if(!sb) return;
     const {error}=await sb.auth.signInWithPassword({email:String(fd.get("email")),password:String(fd.get("password"))});
